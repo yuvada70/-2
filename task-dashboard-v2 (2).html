@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>לוח משימות | TaskFlow Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ===== CSS VARIABLES ===== */
+  :root {
+    --bg-primary: #080d18;
+    --bg-secondary: #0c1424;
+    --bg-card: #0f1a2e;
+    --bg-row: #0f1a2e;
+    --bg-row-alt: #111e33;
+    --bg-row-hover: #162440;
+    --bg-input: #0a1220;
+    --border: #1a2d4a;
+    --border-light: #253f62;
+    --text-primary: #f0f6ff;
+    --text-secondary: #a0b8d8;
+    --text-muted: #5a7898;
+    --accent-blue: #4da6ff;
+    --accent-blue-glow: rgba(77,166,255,0.15);
+    --accent-indigo: #818cf8;
+    --glow-blue: 0 0 20px rgba(77,166,255,0.25);
+    --radius-sm: 7px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    direction: rtl;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 80% 40% at 10% 0%, rgba(30,60,120,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(20,50,100,0.2) 0%, transparent 60%);
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, #04080f 0%, #071020 35%, #0a1830 65%, #0c1d3a 100%);
+    padding: 44px 56px 40px;
+    border-bottom: 1px solid rgba(77,166,255,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(77,166,255,0.1) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 15%;
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(129,140,248,0.08) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .header-accent {
+    position: absolute;
+    top: 0; right: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(to left, transparent, #4da6ff 40%, #818cf8 70%, transparent);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .header-brand { display: flex; flex-direction: column; gap: 6px; }
+  .header-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #4da6ff;
+  }
+  .header-title {
+    font-size: clamp(56px, 7.5vw, 104px);
+    font-weight: 900;
+    line-height: 0.88;
+    letter-spacing: -4px;
+    background: linear-gradient(160deg, #ffffff 0%, #dbeafe 40%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(77,166,255,0.2));
+  }
+  .header-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 10px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+  }
+  .header-stats { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; padding-top: 12px; }
+  .stat-chip {
+    background: rgba(77,166,255,0.06);
+    border: 1px solid rgba(77,166,255,0.18);
+    border-radius: 14px;
+    padding: 14px 22px;
+    text-align: center;
+    min-width: 96px;
+    backdrop-filter: blur(8px);
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+  }
+  .stat-chip::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; left: 0;
+    height: 1px;
+    background: linear-gradient(to left, transparent, rgba(77,166,255,0.4), transparent);
+  }
+  .stat-chip:hover {
+    border-color: rgba(77,166,255,0.45);
+    background: rgba(77,166,255,0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(77,166,255,0.15);
+  }
+  .stat-chip .num { display: block; font-size: 32px; font-weight: 900; line-height: 1; color: #7ec8ff; }
+  .stat-chip .label { display: block; font-size: 11px; color: var(--text-secondary); margin-top: 5px; font-weight: 600; letter-spacing: 0.5px; }
+
+  /* ===== TOOLBAR ===== */
+  .toolbar {
+    background: rgba(10,18,32,0.95);
+    border-bottom: 1px solid rgba(77,166,255,0.12);
+    padding: 10px 56px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  /* ===== FILTER BAR ===== */
+  .filter-bar {
+    background: rgba(8,13,24,0.6);
+    border-bottom: 1px solid rgba(77,166,255,0.08);
+    padding: 10px 56px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .filter-chip {
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid rgba(77,166,255,0.2);
+    background: rgba(77,166,255,0.05);
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    white-space: nowrap;
+    font-family: 'Heebo', sans-serif;
+  }
+  .filter-chip:hover { background: rgba(77,166,255,0.12); color: #fff; border-color: rgba(77,166,255,0.4); }
+  .filter-chip.active { background: rgba(77,166,255,0.2); border-color: #4da6ff; color: #fff; }
+  .filter-chip.fc-critical { border-color: rgba(239,68,68,0.4); }
+  .filter-chip.fc-critical.active { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #fca5a5; }
+  .filter-chip.fc-urgent.active  { background: rgba(249,115,22,0.2); border-color: #f97316; color: #fdba74; }
+  .filter-chip.fc-medium.active  { background: rgba(234,179,8,0.2);  border-color: #eab308; color: #fde68a; }
+  .filter-chip.fc-low.active     { background: rgba(34,197,94,0.2);  border-color: #22c55e; color: #86efac; }
+  .filter-sep { width: 1px; height: 22px; background: rgba(77,166,255,0.12); margin: 0 4px; }
+
+  .sort-select {
+    background: rgba(6,14,28,0.9);
+    border: 1px solid rgba(77,166,255,0.2);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-family: 'Heebo', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    cursor: pointer;
+    direction: rtl;
+    transition: border-color var(--transition);
+    outline: none;
+  }
+  .sort-select:hover, .sort-select:focus { border-color: #4da6ff; color: #fff; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--radius-md);
+    font-family: 'Heebo', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all var(--transition);
+    white-space: nowrap;
+    outline: none;
+    text-decoration: none;
+    letter-spacing: 0.2px;
+  }
+  .btn:focus-visible { outline: 2px solid #4da6ff; outline-offset: 2px; }
+  .btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border-color: rgba(99,148,255,0.4);
+    box-shadow: 0 0 0 0 rgba(37,99,235,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+    font-size: 14px;
+    padding: 10px 22px;
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 0 20px rgba(59,130,246,0.4); transform: translateY(-1px); }
+  .btn-ghost { background: rgba(255,255,255,0.05); color: #c8dff8; border-color: rgba(77,166,255,0.2); }
+  .btn-ghost:hover { background: rgba(77,166,255,0.12); color: #fff; border-color: rgba(77,166,255,0.5); transform: translateY(-1px); }
+  .btn-success { background: rgba(16,185,129,0.12); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+  .btn-success:hover { background: rgba(16,185,129,0.22); color: #a7f3d0; transform: translateY(-1px); }
+  .btn-warning { background: rgba(234,179,8,0.12); color: #fde68a; border-color: rgba(234,179,8,0.3); }
+  .btn-warning:hover { background: rgba(234,179,8,0.22); color: #fef08a; transform: translateY(-1px); }
+  .btn-danger { background: rgba(239,68,68,0.1); color: #fca5a5; border-color: rgba(239,68,68,0.25); }
+  .btn-danger:hover { background: rgba(239,68,68,0.2); color: #fecaca; transform: translateY(-1px); }
+  .btn-icon { font-size: 15px; }
+  .toolbar-sep { width: 1px; height: 28px; background: rgba(77,166,255,0.15); margin: 0 2px; }
+
+  .save-feedback {
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.4s;
+    padding: 5px 12px;
+    border-radius: 8px;
+  }
+  .save-feedback.show { opacity: 1; }
+  .save-feedback.status-ok   { color: #34d399; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.25); }
+  .save-feedback.status-sync { color: #7eb8f0; background: rgba(77,166,255,0.1); border: 1px solid rgba(77,166,255,0.25); animation: pulse 1s infinite; }
+  .save-feedback.status-warn { color: #fde68a; background: rgba(234,179,8,0.1);  border: 1px solid rgba(234,179,8,0.25); }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+  /* ===== MAIN ===== */
+  .main { padding: 36px 56px 72px; }
+
+  /* ===== TABLE SECTION ===== */
+  .table-section { margin-bottom: 36px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(77,166,255,0.12);
+  }
+  .section-title { font-size: 20px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 10px; letter-spacing: -0.3px; }
+  .section-badge {
+    background: rgba(77,166,255,0.12);
+    border: 1px solid rgba(77,166,255,0.3);
+    color: #7ec8ff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 11px;
+    border-radius: 20px;
+  }
+  .section-badge.archive-badge { background: rgba(16,185,129,0.1); border-color: rgba(52,211,153,0.3); color: #34d399; }
+
+  /* ===== TABLE ===== */
+  .table-wrapper {
+    border: 1px solid rgba(77,166,255,0.15);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(77,166,255,0.08);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead { background: #060e1c; }
+  th {
+    padding: 15px 14px;
+    text-align: right;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #7eb8f0;
+    border-bottom: 1px solid rgba(77,166,255,0.18);
+    white-space: nowrap;
+    background: #060e1c;
+    user-select: none;
+    letter-spacing: 0.2px;
+  }
+  /* Sortable column headers */
+  th.sortable { cursor: pointer; transition: color var(--transition); }
+  th.sortable:hover { color: #fff; }
+  th.sort-asc::after  { content: ' ▲'; font-size: 9px; opacity: 0.7; }
+  th.sort-desc::after { content: ' ▼'; font-size: 9px; opacity: 0.7; }
+  th:first-child { padding-right: 20px; }
+
+  tbody tr {
+    background: #0e1828;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.12s, box-shadow 0.12s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:nth-child(even) { background: #0b1420; }
+  tbody tr:hover { background: #152238; box-shadow: inset 3px 0 0 #4da6ff; }
+  /* Overdue highlight */
+  tbody tr.overdue { box-shadow: inset 3px 0 0 #ef4444; }
+  tbody tr.overdue:hover { box-shadow: inset 3px 0 0 #f87171; }
+
+  td { padding: 11px 14px; vertical-align: middle; }
+  td:first-child { padding-right: 20px; }
+
+  /* ===== INPUTS IN TABLE ===== */
+  .cell-input {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: #deeeff;
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    width: 100%;
+    padding: 5px 8px;
+    transition: border-color 0.15s, background 0.15s;
+    resize: none;
+    min-height: 34px;
+    direction: rtl;
+    line-height: 1.55;
+  }
+  .cell-input::placeholder { color: #3d5878; opacity: 1; font-weight: 400; }
+  .cell-input:hover { border-color: rgba(77,166,255,0.25); background: rgba(77,166,255,0.04); }
+  .cell-input:focus { outline: none; border-color: #4da6ff; background: rgba(10,18,32,0.8); box-shadow: 0 0 0 3px rgba(77,166,255,0.15); color: #ffffff; }
+  textarea.cell-input { overflow-y: hidden; }
+
+  /* Empty desc highlight */
+  .cell-input.desc-empty { border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.04); }
+
+  /* ===== CUSTOM DROPDOWN ===== */
+  .custom-select { position: relative; width: 100%; user-select: none; }
+  .cs-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 2px solid #253f62;
+    cursor: pointer;
+    font-family: 'Heebo', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    transition: all 0.15s;
+    white-space: nowrap;
+    background: #0e1828;
+    color: #deeeff;
+  }
+  .cs-trigger:hover { border-color: #4da6ff; }
+  .cs-arrow { font-size: 10px; margin-right: 6px; opacity: 0.7; transition: transform 0.2s; }
+  .cs-trigger.open .cs-arrow { transform: rotate(180deg); }
+  .cs-options {
+    display: none;
+    position: fixed;
+    background: #0a1220;
+    border: 1px solid #253f62;
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 9999;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+    min-width: 120px;
+  }
+  .cs-options.open { display: block; animation: fadeIn 0.12s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+  .cs-option { padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'Heebo', sans-serif; transition: filter 0.1s; direction: rtl; text-align: right; }
+  .cs-option:hover { filter: brightness(1.3); }
+
+  /* Priority colours */
+  .cs-trigger.prio-critical, .cs-option.prio-critical { background:#7f1d1d; color:#fca5a5; border-color:#ef4444; }
+  .cs-trigger.prio-urgent,   .cs-option.prio-urgent   { background:#7c2d12; color:#fdba74; border-color:#f97316; }
+  .cs-trigger.prio-medium,   .cs-option.prio-medium   { background:#713f12; color:#fde68a; border-color:#eab308; }
+  .cs-trigger.prio-low,      .cs-option.prio-low      { background:#14532d; color:#86efac; border-color:#22c55e; }
+
+  /* Status colours */
+  .cs-trigger.stat-not-started, .cs-option.stat-not-started { background:#1e293b; color:#e2e8f0; border-color:#475569; }
+  .cs-trigger.stat-in-progress, .cs-option.stat-in-progress { background:#1e3a8a; color:#93c5fd; border-color:#3b82f6; }
+  .cs-trigger.stat-review,      .cs-option.stat-review      { background:#4a1d96; color:#d8b4fe; border-color:#a855f7; }
+  .cs-trigger.stat-stuck,       .cs-option.stat-stuck       { background:#7f1d1d; color:#fca5a5; border-color:#ef4444; }
+  .cs-trigger.stat-done,        .cs-option.stat-done        { background:#14532d; color:#6ee7b7; border-color:#10b981; }
+
+  /* ===== DELETE BTN ===== */
+  .btn-delete-row { background: transparent; border: none; color: #3d5878; cursor: pointer; font-size: 15px; padding: 5px 6px; border-radius: 6px; transition: all 0.15s; line-height: 1; font-weight: 700; }
+  .btn-delete-row:hover { color: #f87171; background: rgba(239,68,68,0.12); }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state { text-align: center; padding: 52px 24px; color: var(--text-secondary); }
+  .empty-state .empty-icon { font-size: 44px; margin-bottom: 14px; }
+  .empty-state p { font-size: 15px; font-weight: 500; }
+
+  /* ===== ARCHIVE SECTION ===== */
+  .archive-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(16,185,129,0.05);
+    border: 1px solid rgba(52,211,153,0.18);
+    border-radius: 14px;
+    padding: 16px 22px;
+    cursor: pointer;
+    font-family: 'Heebo', sans-serif;
+    color: var(--text-primary);
+    transition: all var(--transition);
+  }
+  .archive-toggle:hover { background: rgba(16,185,129,0.1); border-color: rgba(52,211,153,0.35); box-shadow: 0 4px 16px rgba(16,185,129,0.08); }
+  .archive-toggle-label { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 800; }
+  .archive-toggle-arrow { font-size: 12px; transition: transform 0.25s; color: var(--text-secondary); }
+  .archive-toggle-arrow.open { transform: rotate(180deg); }
+  .archive-body { display: none; margin-top: 12px; }
+  .archive-body.open { display: block; animation: slideDown 0.2s ease; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== DATE INPUT ===== */
+  input[type="date"].cell-input { color-scheme: dark; min-width: 130px; }
+  input[type="date"].cell-input:not([value])::-webkit-datetime-edit,
+  input[type="date"].cell-input[value=""]::-webkit-datetime-edit { color: transparent; }
+  input[type="date"].cell-input:hover:not([value])::-webkit-datetime-edit,
+  input[type="date"].cell-input:hover[value=""]::-webkit-datetime-edit,
+  input[type="date"].cell-input:focus::-webkit-datetime-edit { color: #deeeff; }
+  input[type="date"].cell-input::-webkit-calendar-picker-indicator { filter: invert(0.6) sepia(1) saturate(2) hue-rotate(190deg); cursor: pointer; opacity: 0.5; }
+  input[type="date"].cell-input:hover::-webkit-calendar-picker-indicator { opacity: 1; }
+
+  /* ===== COL WIDTHS ===== */
+  .col-num  { width: 44px; text-align: center; }
+  .col-desc { min-width: 200px; width: 22%; }
+  .col-date { width: 100px; }
+  .col-who  { width: 120px; }
+  .col-inter{ width: 160px; }
+  .col-dead { width: 130px; }
+  .col-prio { width: 110px; }
+  .col-stat { width: 120px; }
+  .col-del  { width: 44px; text-align: center; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: linear-gradient(160deg, #0e1828 0%, #0a1420 100%);
+    border: 1px solid rgba(77,166,255,0.2);
+    border-radius: 20px;
+    padding: 32px;
+    width: 100%;
+    max-width: 620px;
+    max-height: 85vh;
+    overflow-y: auto;
+    direction: rtl;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(77,166,255,0.05);
+    animation: modalIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes modalIn { from { opacity:0; transform: scale(0.93) translateY(16px); } to { opacity:1; transform: scale(1) translateY(0); } }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid rgba(77,166,255,0.12); }
+  .modal-title { font-size: 22px; font-weight: 900; color: #f0f6ff; }
+  .modal-close { background: transparent; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; padding: 6px 9px; border-radius: 8px; transition: all 0.15s; line-height: 1; }
+  .modal-close:hover { color: #fff; background: rgba(255,255,255,0.09); }
+  .modal-section-title { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+  .employee-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 10px; align-items: center; }
+  .modal-input { background: rgba(6,14,28,0.8); border: 1px solid rgba(77,166,255,0.2); border-radius: 9px; color: #f0f6ff; font-family: 'Heebo', sans-serif; font-size: 14px; padding: 10px 13px; direction: rtl; transition: border-color 0.15s; width: 100%; }
+  .modal-input::placeholder { color: #3d5878; }
+  .modal-input:focus { outline: none; border-color: #4da6ff; box-shadow: 0 0 0 3px rgba(77,166,255,0.15); }
+  .modal-footer { margin-top: 24px; display: flex; gap: 10px; justify-content: flex-start; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: linear-gradient(135deg, #0e1828, #0a1420);
+    border: 1px solid rgba(77,166,255,0.3);
+    color: #f0f6ff;
+    padding: 13px 26px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    z-index: 2000;
+    white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(77,166,255,0.1);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.toast-error { border-color: rgba(239,68,68,0.4); box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(239,68,68,0.15); }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-bar-wrap {
+    height: 3px;
+    background: rgba(77,166,255,0.1);
+    border-radius: 2px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(to left, #4da6ff, #818cf8);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    .toolbar, .filter-bar, .btn, .btn-delete-row, .archive-toggle { display: none !important; }
+    .header { padding: 20px; }
+    .header-title { font-size: 48px; }
+    .main { padding: 16px; }
+    body { background: #fff; color: #000; background-image: none; }
+    .table-wrapper { border: 1px solid #ccc; box-shadow: none; }
+    thead { background: #f0f4f8 !important; }
+    th, td { color: #111; }
+    .cell-input { color: #111; background: transparent; border: none; }
+    .archive-body { display: block !important; }
+    .toast, .modal-overlay { display: none !important; }
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(77,166,255,0.2); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(77,166,255,0.4); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .header { padding: 28px 20px 24px; }
+    .toolbar, .filter-bar { padding: 10px 16px; }
+    .main { padding: 20px 16px 48px; }
+    .header-title { font-size: 52px; }
+    table { font-size: 13px; }
+    .col-inter, .col-date { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-accent"></div>
+  <div class="header-top">
+    <div class="header-brand">
+      <span class="header-eyebrow">⚡ TaskFlow Pro • Enterprise Edition</span>
+      <h1 class="header-title">לוח<br>משימות</h1>
+      <p class="header-subtitle">ניהול פרויקטים ומעקב אחר משימות — עדכון בזמן אמת</p>
+      <div class="progress-bar-wrap" id="progress-wrap" style="display:none">
+        <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-chip">
+        <span class="num" id="stat-total">0</span>
+        <span class="label">סה"כ פעיל</span>
+      </div>
+      <div class="stat-chip">
+        <span class="num" id="stat-critical" style="color:#f87171">0</span>
+        <span class="label">דחוף</span>
+      </div>
+      <div class="stat-chip">
+        <span class="num" id="stat-stuck" style="color:#fb923c">0</span>
+        <span class="label">תקוע</span>
+      </div>
+      <div class="stat-chip">
+        <span class="num" id="stat-done" style="color:#34d399">0</span>
+        <span class="label">בוצע</span>
+      </div>
+      <div class="stat-chip">
+        <span class="num" id="stat-overdue" style="color:#ef4444">0</span>
+        <span class="label">באיחור</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- TOOLBAR -->
+<div class="toolbar" role="toolbar" aria-label="סרגל כלים ראשי">
+  <button class="btn btn-primary" onclick="addTask()" title="Ctrl+N" aria-label="הוסף משימה חדשה">
+    <span class="btn-icon">+</span> משימה חדשה
+  </button>
+  <div class="toolbar-sep" role="separator"></div>
+  <button class="btn btn-ghost" onclick="saveData()" title="Ctrl+S" aria-label="שמור נתונים">
+    <span class="btn-icon">💾</span> שמור
+  </button>
+  <span class="save-feedback" id="save-feedback" aria-live="polite" role="status"></span>
+  <button class="btn btn-ghost" onclick="window.print()" aria-label="הדפס">
+    <span class="btn-icon">🖨️</span> הדפסה
+  </button>
+  <button class="btn btn-ghost" onclick="shareText()" aria-label="העתק לשיתוף">
+    <span class="btn-icon">📋</span> העתק לשיתוף
+  </button>
+  <div class="toolbar-sep" role="separator"></div>
+  <button class="btn btn-warning" onclick="openEmailModal()" aria-label="שלח דוח לעובדים">
+    <span class="btn-icon">📧</span> שלח דו"ח לעובדים
+  </button>
+  <button class="btn btn-ghost" onclick="openEmployeeModal()" aria-label="ניהול עובדים">
+    <span class="btn-icon">👥</span> ניהול עובדים
+  </button>
+  <button class="btn btn-danger" onclick="confirmClearAll()" aria-label="נקה הכל" title="מחק את כל המשימות">
+    <span class="btn-icon">🗑️</span> נקה הכל
+  </button>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar" role="search" aria-label="סינון ומיון">
+  <span class="filter-label">סינון:</span>
+  <div class="filter-group" role="group" aria-label="סינון לפי עדיפות">
+    <button class="filter-chip fc-all active" onclick="setFilter('priority', 'all', this)" aria-pressed="true">הכל</button>
+    <button class="filter-chip fc-critical" onclick="setFilter('priority', 'critical', this)" aria-pressed="false">🔴 דחוף</button>
+    <button class="filter-chip fc-urgent" onclick="setFilter('priority', 'urgent', this)" aria-pressed="false">🟠 גבוהה</button>
+    <button class="filter-chip fc-medium" onclick="setFilter('priority', 'medium', this)" aria-pressed="false">🟡 בינוני</button>
+    <button class="filter-chip fc-low" onclick="setFilter('priority', 'low', this)" aria-pressed="false">🟢 נמוך</button>
+  </div>
+  <div class="filter-sep"></div>
+  <div class="filter-group" role="group" aria-label="סינון לפי סטטוס">
+    <button class="filter-chip active" onclick="setFilter('status', 'all', this)" aria-pressed="true">כל הסטטוסים</button>
+    <button class="filter-chip" onclick="setFilter('status', 'in-progress', this)" aria-pressed="false">בעבודה</button>
+    <button class="filter-chip" onclick="setFilter('status', 'stuck', this)" aria-pressed="false">תקוע</button>
+    <button class="filter-chip" onclick="setFilter('status', 'not-started', this)" aria-pressed="false">טרם התחיל</button>
+    <button class="filter-chip" onclick="setFilter('status', 'review', this)" aria-pressed="false">בבדיקה</button>
+  </div>
+  <div class="filter-sep"></div>
+  <div class="filter-group" role="group" aria-label="מיון">
+    <span class="filter-label">מיון:</span>
+    <select class="sort-select" id="sort-select" onchange="applySort(this.value)" aria-label="בחר קריטריון מיון">
+      <option value="created-desc">תאריך יצירה — חדש לישן</option>
+      <option value="created-asc">תאריך יצירה — ישן לחדש</option>
+      <option value="priority-asc">עדיפות — גבוהה לנמוכה</option>
+      <option value="priority-desc">עדיפות — נמוכה לגבוהה</option>
+      <option value="deadline-asc">דדליין — קרוב לרחוק</option>
+      <option value="deadline-desc">דדליין — רחוק לקרוב</option>
+    </select>
+  </div>
+  <div class="filter-sep"></div>
+  <button class="filter-chip" onclick="toggleOverdueFilter(this)" id="overdue-filter-btn" aria-pressed="false">⚠️ באיחור בלבד</button>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ACTIVE TABLE -->
+  <div class="table-section">
+    <div class="section-header">
+      <div class="section-title">
+        📋 משימות פעילות
+        <span class="section-badge" id="active-badge">0</span>
+      </div>
+      <span id="filter-notice" style="font-size:12px;color:var(--text-muted);display:none">מציג תוצאות מסוננות</span>
+    </div>
+    <div class="table-wrapper" role="region" aria-label="טבלת משימות פעילות">
+      <div class="empty-state" id="active-empty" style="display:none">
+        <div class="empty-icon">✅</div>
+        <p>כל המשימות בוצעו! הוסף משימה חדשה כדי להתחיל.</p>
+      </div>
+      <div class="empty-state" id="filter-empty" style="display:none">
+        <div class="empty-icon">🔍</div>
+        <p>אין משימות התואמות את הסינון הנוכחי.</p>
+      </div>
+      <table id="active-table" style="display:none">
+        <thead>
+          <tr>
+            <th class="col-num" style="text-align:center;padding-right:0">#</th>
+            <th class="col-desc sortable" onclick="cycleSortByColumn('desc')" title="מיין לפי תיאור">תיאור משימה</th>
+            <th class="col-date sortable" onclick="cycleSortByColumn('created')" title="מיין לפי תאריך יצירה">נוצר</th>
+            <th class="col-who sortable" onclick="cycleSortByColumn('assignee')" title="מיין לפי אחראי">אחראי</th>
+            <th class="col-inter">עדכון ביניים</th>
+            <th class="col-dead sortable" onclick="cycleSortByColumn('deadline')" title="מיין לפי דדליין">דדליין</th>
+            <th class="col-prio sortable" onclick="cycleSortByColumn('priority')" title="מיין לפי עדיפות">עדיפות</th>
+            <th class="col-stat sortable" onclick="cycleSortByColumn('status')" title="מיין לפי סטטוס">סטטוס</th>
+            <th class="col-del" style="text-align:center"></th>
+          </tr>
+        </thead>
+        <tbody id="active-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ARCHIVE SECTION -->
+  <div class="table-section">
+    <button class="archive-toggle" onclick="toggleArchive()" aria-expanded="false" id="archive-btn">
+      <div class="archive-toggle-label">
+        <span>🏆</span>
+        <span>ארכיון — משימות שבוצעו</span>
+        <span class="section-badge archive-badge" id="archive-badge">0</span>
+      </div>
+      <span class="archive-toggle-arrow" id="archive-arrow" aria-hidden="true">▼</span>
+    </button>
+    <div class="archive-body" id="archive-body">
+      <div class="table-wrapper" role="region" aria-label="ארכיון משימות שבוצעו">
+        <div class="empty-state" id="archive-empty" style="display:none">
+          <div class="empty-icon">📦</div>
+          <p>אין משימות בארכיון עדיין.</p>
+        </div>
+        <table id="archive-table" style="display:none">
+          <thead>
+            <tr>
+              <th class="col-num" style="text-align:center;padding-right:0">#</th>
+              <th class="col-desc">תיאור משימה</th>
+              <th class="col-date">נוצר</th>
+              <th class="col-who">אחראי</th>
+              <th class="col-inter">עדכון ביניים</th>
+              <th class="col-dead">דדליין</th>
+              <th class="col-prio">עדיפות</th>
+              <th class="col-stat">סטטוס</th>
+              <th class="col-del" style="text-align:center"></th>
+            </tr>
+          </thead>
+          <tbody id="archive-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- EMPLOYEE MODAL -->
+<div class="modal-overlay" id="employee-modal" role="dialog" aria-modal="true" aria-labelledby="emp-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="emp-modal-title">👥 ניהול עובדים</span>
+      <button class="modal-close" onclick="closeEmployeeModal()" aria-label="סגור">✕</button>
+    </div>
+    <p class="modal-section-title">שם עובד → כתובת אימייל</p>
+    <div id="employee-list" role="list"></div>
+    <div style="margin-top:12px">
+      <button class="btn btn-primary" onclick="addEmployeeRow()">+ הוסף עובד</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-success" onclick="saveEmployees()">💾 שמור עובדים</button>
+      <button class="btn btn-ghost" onclick="closeEmployeeModal()">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL PREVIEW MODAL -->
+<div class="modal-overlay" id="email-modal" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+  <div class="modal" style="max-width:780px;max-height:92vh">
+    <div class="modal-header">
+      <span class="modal-title" id="email-modal-title">📧 שליחת דו"חות לעובדים</span>
+      <button class="modal-close" onclick="closeEmailModal()" aria-label="סגור">✕</button>
+    </div>
+    <div id="email-preview-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEmailModal()">סגור</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   TASKFLOW PRO v2 — FULL JAVASCRIPT ENGINE
+   ============================================================ */
+
+/* ──────────── CONSTANTS ──────────── */
+const STORAGE_KEY = 'tfd_2026_tasks';
+const EMP_KEY      = 'tfd_2026_emp';
+const SHEETS_URL   = 'https://script.google.com/macros/s/AKfycbxhYjYuCl0fzI0HkamYTR6Zmnf0j11bLqNfMj5vLqoqvj57WXcLzrNghwE4ja7wjzQ/exec';
+
+const PRIORITY_ORDER = { critical: 0, urgent: 1, medium: 2, low: 3 };
+const STATUS_ORDER   = { stuck: 0, 'in-progress': 1, review: 2, 'not-started': 3, done: 4 };
+
+const PRIORITIES = [
+  { value: 'critical', label: 'דחוף'   },
+  { value: 'urgent',   label: 'גבוהה'  },
+  { value: 'medium',   label: 'בינוני' },
+  { value: 'low',      label: 'נמוך'   },
+];
+
+const STATUSES = [
+  { value: 'not-started', label: 'טרם התחיל' },
+  { value: 'in-progress', label: 'בעבודה'    },
+  { value: 'review',      label: 'בבדיקה'    },
+  { value: 'stuck',       label: 'תקוע'      },
+  { value: 'done',        label: 'בוצע'      },
+];
+
+/* ──────────── STATE ──────────── */
+let tasks      = [];
+let employees  = [];
+let archiveOpen = false;
+
+// Active filters
+let activeFilters = { priority: 'all', status: 'all', overdueOnly: false };
+let activeSort = 'created-desc';
+let sortColumnDir = {}; // tracks asc/desc per column
+
+/* ──────────── INIT ──────────── */
+window.addEventListener('DOMContentLoaded', () => {
+  setStatus('sync', '🔄 טוען נתונים מ-Google Sheets...');
+  loadFromSheets();
+  setInterval(autoSave, 60000); // auto-save every minute
+});
+
+/* ──────────── SYNC STATUS UI ──────────── */
+function setStatus(type, msg) {
+  const el = document.getElementById('save-feedback');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'save-feedback show status-' + type;
+  if (type === 'ok') setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+/* ──────────── PERSISTENCE — Google Sheets + localStorage fallback ──────────── */
+
+// LocalStorage helpers (always kept in sync as fast offline cache)
+function persistLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    localStorage.setItem(EMP_KEY, JSON.stringify(employees));
+  } catch(e) {}
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    tasks = Array.isArray(JSON.parse(raw)) ? JSON.parse(raw) : [];
+  } catch(e) { tasks = []; }
+  try {
+    const raw = localStorage.getItem(EMP_KEY);
+    employees = Array.isArray(JSON.parse(raw)) ? JSON.parse(raw) : [];
+  } catch(e) { employees = []; }
+}
+
+// Load from Google Sheets on startup (tasks + employees)
+function loadFromSheets() {
+  fetch(SHEETS_URL + '?action=getAll')
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) throw new Error(data.error);
+      tasks     = Array.isArray(data.tasks)     ? data.tasks     : [];
+      employees = Array.isArray(data.employees) ? data.employees : [];
+      persistLocal();
+      renderAll();
+      setStatus('ok', '✅ נטען מ-Google Sheets');
+    })
+    .catch(err => {
+      console.warn('Sheets load failed, using localStorage:', err);
+      loadLocal();
+      renderAll();
+      setStatus('warn', '⚠️ מצב לא מקוון — נתונים מקומיים');
+    });
+}
+
+// Save tasks + employees to Google Sheets + localStorage
+function persist() {
+  persistLocal();
+  return fetch(SHEETS_URL, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'save', tasks, employees }),
+  })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) throw new Error(data.error);
+      setStatus('ok', `✅ נשמר ב-Google Sheets (${data.savedTasks} משימות, ${data.savedEmployees} עובדים)`);
+    })
+    .catch(err => {
+      console.warn('Sheets save failed:', err);
+      setStatus('warn', '⚠️ שמור מקומית בלבד — בדוק חיבור');
+    });
+}
+
+function autoSave() {
+  syncDomToData();
+  persist();
+}
+
+function saveData() {
+  syncDomToData();
+  persistLocal();
+  setStatus('sync', '🔄 שומר...');
+  persist().then(() => showSaveFeedback());
+}
+
+function showSaveFeedback() {
+  // status already shown via setStatus
+}
+
+/* ──────────── TASK CRUD ──────────── */
+function createTask() {
+  return {
+    id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+    desc: '',
+    created: new Date().toISOString().split('T')[0],
+    assignee: '',
+    intermediate: '',
+    deadline: '',
+    priority: 'medium',
+    status: 'not-started',
+  };
+}
+
+function addTask() {
+  const t = createTask();
+  tasks.unshift(t);
+  persistLocal();
+  persist(); // async save to Sheets
+  renderAll();
+
+  // Focus first input in the new row
+  setTimeout(() => {
+    const firstRow = document.querySelector('#active-tbody tr');
+    if (firstRow) firstRow.querySelector('textarea')?.focus();
+  }, 30);
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  persistLocal();
+  persist(); // async save to Sheets
+  renderAll();
+  showToast('🗑️ המשימה נמחקה');
+}
+
+function updateTask(id, field, value) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  t[field] = value;
+  persistLocal(); // instant local
+  persist();      // async Sheets
+  if (field === 'status') {
+    // Sync all live DOM values into tasks[] BEFORE wiping the DOM
+    syncDomToData();
+    renderAll();
+  } else {
+    updateStats();
+  }
+}
+
+/* Reads every editable input/textarea currently in the DOM and updates the matching task object.
+   Called before any full re-render to avoid losing unsaved keystrokes. */
+function syncDomToData() {
+  document.querySelectorAll('#active-tbody tr[data-id], #archive-tbody tr[data-id]').forEach(row => {
+    const id = row.dataset.id;
+    const t  = tasks.find(t => t.id === id);
+    if (!t) return;
+
+    const desc  = row.querySelector('textarea[aria-label="תיאור משימה"]');
+    const who   = row.querySelector('input[aria-label="אחראי"]');
+    const inter = row.querySelector('textarea[aria-label="עדכון ביניים"]');
+    const dead  = row.querySelector('input[aria-label="דדליין"]');
+
+    if (desc)  t.desc         = desc.value;
+    if (who)   t.assignee     = who.value;
+    if (inter) t.intermediate = inter.value;
+    if (dead)  t.deadline     = dead.value;
+  });
+}
+
+function confirmClearAll() {
+  if (tasks.length === 0) { showToast('📭 אין משימות למחיקה', 'normal'); return; }
+  tasks = [];
+  persistLocal();
+  persist();
+  renderAll();
+  showToast('🧹 כל המשימות נמחקו');
+}
+
+/* ──────────── FILTER & SORT ──────────── */
+function setFilter(type, value, btn) {
+  activeFilters[type] = value;
+
+  // Update aria-pressed on siblings
+  const group = btn.closest('.filter-group');
+  group.querySelectorAll('.filter-chip').forEach(c => {
+    c.classList.remove('active');
+    c.setAttribute('aria-pressed', 'false');
+  });
+  btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
+
+  renderActiveTable();
+}
+
+function applySort(value) {
+  activeSort = value;
+  renderActiveTable();
+}
+
+function toggleOverdueFilter(btn) {
+  activeFilters.overdueOnly = !activeFilters.overdueOnly;
+  btn.classList.toggle('active', activeFilters.overdueOnly);
+  btn.setAttribute('aria-pressed', String(activeFilters.overdueOnly));
+  renderActiveTable();
+}
+
+// Click on a column header to sort
+function cycleSortByColumn(col) {
+  const dir = sortColumnDir[col] === 'asc' ? 'desc' : 'asc';
+  sortColumnDir[col] = dir;
+
+  // Map column to sort-select option
+  const map = {
+    created:  dir === 'asc' ? 'created-asc'  : 'created-desc',
+    priority: dir === 'asc' ? 'priority-asc' : 'priority-desc',
+    deadline: dir === 'asc' ? 'deadline-asc' : 'deadline-desc',
+  };
+  if (map[col]) {
+    activeSort = map[col];
+    document.getElementById('sort-select').value = activeSort;
+  }
+
+  // Update header indicators
+  document.querySelectorAll('th.sortable').forEach(th => {
+    th.classList.remove('sort-asc', 'sort-desc');
+  });
+  event.target.closest('th').classList.add('sort-' + dir);
+
+  renderActiveTable();
+}
+
+function getFilteredSorted() {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  let list = tasks.filter(t => t.status !== 'done');
+
+  // Priority filter
+  if (activeFilters.priority !== 'all') list = list.filter(t => t.priority === activeFilters.priority);
+  // Status filter
+  if (activeFilters.status !== 'all') list = list.filter(t => t.status === activeFilters.status);
+  // Overdue filter
+  if (activeFilters.overdueOnly) {
+    list = list.filter(t => t.deadline && new Date(t.deadline) < today);
+  }
+
+  // Sort
+  list = [...list].sort((a, b) => {
+    switch (activeSort) {
+      case 'created-asc':   return a.created.localeCompare(b.created);
+      case 'created-desc':  return b.created.localeCompare(a.created);
+      case 'priority-asc':  return (PRIORITY_ORDER[a.priority]??99) - (PRIORITY_ORDER[b.priority]??99);
+      case 'priority-desc': return (PRIORITY_ORDER[b.priority]??99) - (PRIORITY_ORDER[a.priority]??99);
+      case 'deadline-asc':  return (a.deadline||'9999').localeCompare(b.deadline||'9999');
+      case 'deadline-desc': return (b.deadline||'').localeCompare(a.deadline||'');
+      default: return 0;
+    }
+  });
+
+  return list;
+}
+
+function isOverdue(task) {
+  if (!task.deadline || task.status === 'done') return false;
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  return new Date(task.deadline) < today;
+}
+
+/* ──────────── RENDER ──────────── */
+function renderAll() {
+  renderActiveTable();
+  renderArchiveTable();
+  updateStats();
+}
+
+function renderActiveTable() {
+  const filtered = getFilteredSorted();
+  const allActive = tasks.filter(t => t.status !== 'done');
+
+  const tbody = document.getElementById('active-tbody');
+  tbody.innerHTML = '';
+  filtered.forEach((t, idx) => tbody.appendChild(buildRow(t, idx + 1)));
+
+  const table     = document.getElementById('active-table');
+  const emptyAll  = document.getElementById('active-empty');
+  const emptyFilt = document.getElementById('filter-empty');
+  const notice    = document.getElementById('filter-notice');
+  const badge     = document.getElementById('active-badge');
+
+  const hasFilter = activeFilters.priority !== 'all' || activeFilters.status !== 'all' || activeFilters.overdueOnly;
+
+  if (allActive.length === 0) {
+    table.style.display = 'none'; emptyAll.style.display = 'block'; emptyFilt.style.display = 'none';
+  } else if (filtered.length === 0) {
+    table.style.display = 'none'; emptyAll.style.display = 'none'; emptyFilt.style.display = 'block';
+  } else {
+    table.style.display = ''; emptyAll.style.display = 'none'; emptyFilt.style.display = 'none';
+  }
+
+  badge.textContent = filtered.length;
+  notice.style.display = hasFilter ? 'inline' : 'none';
+}
+
+function renderArchiveTable() {
+  const archived = tasks.filter(t => t.status === 'done');
+  const tbody  = document.getElementById('archive-tbody');
+  const table  = document.getElementById('archive-table');
+  const empty  = document.getElementById('archive-empty');
+
+  tbody.innerHTML = '';
+  archived.forEach((t, idx) => tbody.appendChild(buildRow(t, idx + 1)));
+
+  if (archived.length > 0) { table.style.display = ''; empty.style.display = 'none'; }
+  else                     { table.style.display = 'none'; empty.style.display = 'block'; }
+}
+
+function buildRow(t, rowNum) {
+  const tr = document.createElement('tr');
+  tr.dataset.id = t.id;
+  if (isOverdue(t)) tr.classList.add('overdue');
+
+  const prioObj = PRIORITIES.find(p => p.value === t.priority) || PRIORITIES[2];
+  const statObj = STATUSES.find(s => s.value === t.status) || STATUSES[0];
+
+  tr.innerHTML = `
+    <td class="col-num" style="text-align:center;padding-right:0">
+      <span class="row-num" style="color:#4da6ff;font-size:13px;font-weight:800;opacity:0.6">${rowNum}</span>
+    </td>
+    <td class="col-desc">
+      <textarea class="cell-input ${t.desc ? '' : 'desc-empty'}" rows="1"
+        aria-label="תיאור משימה"
+        oninput="autoResize(this); onDescInput(this, ${JSON.stringify(t.id)})"
+        placeholder="תיאור המשימה...">${escHtml(t.desc)}</textarea>
+    </td>
+    <td class="col-date">
+      <span style="font-size:12px;color:#5a88b8;white-space:nowrap;font-weight:600">${formatDate(t.created)}</span>
+    </td>
+    <td class="col-who">
+      <input type="text" class="cell-input"
+        aria-label="אחראי"
+        value="${escHtml(t.assignee)}"
+        oninput="updateTask(${JSON.stringify(t.id)}, 'assignee', this.value)"
+        placeholder="שם...">
+    </td>
+    <td class="col-inter">
+      <textarea class="cell-input" rows="1"
+        aria-label="עדכון ביניים"
+        oninput="autoResize(this); updateTask(${JSON.stringify(t.id)}, 'intermediate', this.value)"
+        placeholder="עדכון...">${escHtml(t.intermediate)}</textarea>
+    </td>
+    <td class="col-dead">
+      <input type="date" class="cell-input"
+        aria-label="דדליין"
+        value="${escHtml(t.deadline)}"
+        onchange="updateTask(${JSON.stringify(t.id)}, 'deadline', this.value)">
+    </td>
+    <td class="col-prio">
+      <div class="custom-select" data-id="${t.id}" data-field="priority" data-value="${t.priority}">
+        <div class="cs-trigger prio-${t.priority}" onclick="toggleDropdown(this)" role="combobox" aria-haspopup="listbox" aria-label="עדיפות">
+          <span>${prioObj.label}</span><span class="cs-arrow" aria-hidden="true">▾</span>
+        </div>
+        <div class="cs-options" role="listbox">
+          ${PRIORITIES.map(p => `<div class="cs-option prio-${p.value}" onclick="pickOption(this,'${p.value}','${p.label}')" role="option">${p.label}</div>`).join('')}
+        </div>
+      </div>
+    </td>
+    <td class="col-stat">
+      <div class="custom-select" data-id="${t.id}" data-field="status" data-value="${t.status}">
+        <div class="cs-trigger stat-${t.status}" onclick="toggleDropdown(this)" role="combobox" aria-haspopup="listbox" aria-label="סטטוס">
+          <span>${statObj.label}</span><span class="cs-arrow" aria-hidden="true">▾</span>
+        </div>
+        <div class="cs-options" role="listbox">
+          ${STATUSES.map(s => `<div class="cs-option stat-${s.value}" onclick="pickOption(this,'${s.value}','${s.label}')" role="option">${s.label}</div>`).join('')}
+        </div>
+      </div>
+    </td>
+    <td class="col-del" style="text-align:center;padding:8px 6px">
+      <button class="btn-delete-row" data-delete-id="${t.id}" aria-label="מחק משימה" title="מחק">✕</button>
+    </td>
+  `;
+
+  setTimeout(() => tr.querySelectorAll('textarea').forEach(autoResize), 0);
+  return tr;
+}
+
+/* ──────────── STATS ──────────── */
+function updateStats() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const active   = tasks.filter(t => t.status !== 'done');
+  const archived = tasks.filter(t => t.status === 'done');
+  const critical = active.filter(t => t.priority === 'critical').length;
+  const stuck    = active.filter(t => t.status === 'stuck').length;
+  const overdue  = active.filter(t => t.deadline && new Date(t.deadline) < today).length;
+  const total    = tasks.length;
+  const donePct  = total > 0 ? Math.round((archived.length / total) * 100) : 0;
+
+  document.getElementById('stat-total').textContent    = active.length;
+  document.getElementById('stat-critical').textContent = critical;
+  document.getElementById('stat-stuck').textContent    = stuck;
+  document.getElementById('stat-done').textContent     = archived.length;
+  document.getElementById('stat-overdue').textContent  = overdue;
+  document.getElementById('archive-badge').textContent = archived.length;
+
+  // Progress bar
+  const wrap = document.getElementById('progress-wrap');
+  const bar  = document.getElementById('progress-bar');
+  wrap.style.display = total > 0 ? 'block' : 'none';
+  bar.style.width = donePct + '%';
+  bar.title = `${donePct}% הושלם`;
+}
+
+/* ──────────── INPUT VALIDATION ──────────── */
+function onDescInput(el, id) {
+  const val = el.value.trim();
+  el.classList.toggle('desc-empty', val === '');
+  updateTask(id, 'desc', el.value);
+}
+
+/* ──────────── ARCHIVE TOGGLE ──────────── */
+function toggleArchive() {
+  archiveOpen = !archiveOpen;
+  document.getElementById('archive-body').classList.toggle('open', archiveOpen);
+  document.getElementById('archive-arrow').classList.toggle('open', archiveOpen);
+  document.getElementById('archive-btn').setAttribute('aria-expanded', String(archiveOpen));
+}
+
+/* ──────────── SHARE ──────────── */
+function shareText() {
+  const active = tasks.filter(t => t.status !== 'done');
+  if (active.length === 0) { showToast('📭 אין משימות פעילות לשיתוף', 'normal'); return; }
+
+  const lines = ['📋 *סיכום משימות — TaskFlow Pro*', ''];
+  active.forEach((t, i) => {
+    const prioLabel = PRIORITIES.find(p => p.value === t.priority)?.label || '';
+    const statLabel = STATUSES.find(s => s.value === t.status)?.label || '';
+    lines.push(`${i+1}. ${t.desc || '(ללא תיאור)'}`);
+    if (t.assignee)    lines.push(`   👤 אחראי: ${t.assignee}`);
+    if (t.deadline)    lines.push(`   📅 דדליין: ${t.deadline}`);
+    lines.push(`   🎯 עדיפות: ${prioLabel}  |  סטטוס: ${statLabel}`);
+    if (t.intermediate) lines.push(`   💬 עדכון: ${t.intermediate}`);
+    lines.push('');
+  });
+
+  navigator.clipboard.writeText(lines.join('\n'))
+    .then(() => showToast('✅ הסיכום הועתק ללוח!'))
+    .catch(() => showToast('⚠️ לא ניתן להעתיק — נסה ידנית', 'error'));
+}
+
+/* ──────────── EMPLOYEE MODAL ──────────── */
+function openEmployeeModal() {
+  renderEmployeeList();
+  document.getElementById('employee-modal').classList.add('open');
+}
+function closeEmployeeModal() {
+  document.getElementById('employee-modal').classList.remove('open');
+}
+function renderEmployeeList() {
+  const container = document.getElementById('employee-list');
+  container.innerHTML = '';
+  if (employees.length === 0) addEmployeeRow();
+  else employees.forEach(emp => addEmployeeRow(emp.name, emp.email));
+}
+function addEmployeeRow(name='', email='') {
+  const container = document.getElementById('employee-list');
+  const row = document.createElement('div');
+  row.className = 'employee-row';
+  row.setAttribute('role', 'listitem');
+  row.innerHTML = `
+    <input type="text" class="modal-input emp-name" placeholder="שם עובד" value="${escHtml(name)}" aria-label="שם עובד">
+    <input type="email" class="modal-input emp-email" placeholder="אימייל" value="${escHtml(email)}" dir="ltr" aria-label="כתובת אימייל">
+    <button class="btn-delete-row" onclick="this.closest('.employee-row').remove()" aria-label="הסר עובד">✕</button>
+  `;
+  container.appendChild(row);
+}
+function saveEmployees() {
+  const rows = document.querySelectorAll('#employee-list .employee-row');
+  const updated = [];
+  let hasError = false;
+
+  rows.forEach(row => {
+    const name  = row.querySelector('.emp-name').value.trim();
+    const email = row.querySelector('.emp-email').value.trim();
+
+    // Basic email validation
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      row.querySelector('.emp-email').style.borderColor = '#ef4444';
+      hasError = true;
+    } else {
+      row.querySelector('.emp-email').style.borderColor = '';
+      if (name || email) updated.push({ name, email });
+    }
+  });
+
+  if (hasError) { showToast('⚠️ כתובת אימייל אינה תקינה', 'error'); return; }
+
+  employees = updated;
+  persistLocal();
+  persist(); // sync employees to Sheets too
+  closeEmployeeModal();
+  showToast('✅ פרטי עובדים נשמרו!');
+}
+
+/* ──────────── EMAIL MODAL ──────────── */
+
+const PRIO_COLORS = {
+  critical: { bg: '#7f1d1d', text: '#fca5a5', border: '#ef4444', label: 'דחוף'   },
+  urgent:   { bg: '#7c2d12', text: '#fdba74', border: '#f97316', label: 'גבוהה'  },
+  medium:   { bg: '#713f12', text: '#fde68a', border: '#eab308', label: 'בינוני' },
+  low:      { bg: '#14532d', text: '#86efac', border: '#22c55e', label: 'נמוך'   },
+};
+const STAT_COLORS = {
+  'not-started': { bg: '#1e293b', text: '#e2e8f0', label: 'טרם התחיל' },
+  'in-progress': { bg: '#1e3a8a', text: '#93c5fd', label: 'בעבודה'    },
+  'review':      { bg: '#4a1d96', text: '#d8b4fe', label: 'בבדיקה'    },
+  'stuck':       { bg: '#7f1d1d', text: '#fca5a5', label: 'תקוע'      },
+  'done':        { bg: '#14532d', text: '#6ee7b7', label: 'בוצע'      },
+};
+
+/* Builds a self-contained HTML email string for one employee */
+function buildEmailHtml(recipientName, taskList) {
+  const today = new Date().toLocaleDateString('he-IL', { year:'numeric', month:'long', day:'numeric' });
+
+  const taskRows = taskList.map((t, i) => {
+    const prio = PRIO_COLORS[t.priority] || PRIO_COLORS.medium;
+    const stat = STAT_COLORS[t.status]   || STAT_COLORS['not-started'];
+    const deadlineText = t.deadline ? `📅 ${formatDate(t.deadline)}` : '';
+    const overdueWarn  = isOverdue(t) ? ' ⚠️ <span style="color:#ef4444;font-weight:700">באיחור!</span>' : '';
+    const updateText   = t.intermediate
+      ? `<tr><td colspan="3" style="padding:6px 16px 10px;font-size:13px;color:#94a3b8;border-right:3px solid #334155;margin-right:4px">
+           💬 ${escHtml(t.intermediate)}
+         </td></tr>`
+      : '';
+
+    return `
+      <tr style="background:${i % 2 === 0 ? '#0f172a' : '#0c1221'}">
+        <td style="padding:12px 16px;font-size:13px;color:#94a3b8;font-weight:700;vertical-align:top;white-space:nowrap;width:28px">${i + 1}.</td>
+        <td style="padding:12px 8px 4px 8px;font-size:15px;color:#e2e8f0;font-weight:600;vertical-align:top">${escHtml(t.desc || '(ללא תיאור)')}</td>
+        <td style="padding:12px 8px 4px 16px;vertical-align:top;white-space:nowrap;text-align:left">
+          <span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;background:${prio.bg};color:${prio.text}">${prio.label}</span>
+          &nbsp;
+          <span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;background:${stat.bg};color:${stat.text}">${stat.label}</span>
+        </td>
+      </tr>
+      ${deadlineText ? `<tr style="background:${i % 2 === 0 ? '#0f172a' : '#0c1221'}">
+        <td></td>
+        <td colspan="2" style="padding:2px 8px 8px;font-size:12px;color:#64748b">${deadlineText}${overdueWarn}</td>
+      </tr>` : ''}
+      ${updateText}
+      <tr><td colspan="3" style="padding:0;border-bottom:1px solid #1e293b"></td></tr>
+    `;
+  }).join('');
+
+  return `<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#060d1a;font-family:'Segoe UI',Arial,sans-serif;direction:rtl">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#060d1a;padding:32px 0">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;border-radius:16px;overflow:hidden;border:1px solid #1e3a5f;box-shadow:0 8px 40px rgba(0,0,0,0.6)">
+
+        <!-- HEADER -->
+        <tr>
+          <td style="background:linear-gradient(135deg,#0a1628 0%,#0d1f3c 100%);padding:32px 28px 24px;border-bottom:3px solid #4da6ff">
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                <td>
+                  <div style="font-size:10px;font-weight:700;letter-spacing:3px;color:#4da6ff;text-transform:uppercase;margin-bottom:8px">⚡ TaskFlow Pro</div>
+                  <div style="font-size:26px;font-weight:900;color:#f0f6ff;line-height:1.2">דו"ח משימות אישי</div>
+                  <div style="font-size:13px;color:#7eb8f0;margin-top:6px">${today}</div>
+                </td>
+                <td align="left" style="vertical-align:top">
+                  <div style="background:rgba(77,166,255,0.1);border:1px solid rgba(77,166,255,0.3);border-radius:12px;padding:12px 18px;text-align:center;display:inline-block">
+                    <div style="font-size:28px;font-weight:900;color:#7ec8ff;line-height:1">${taskList.length}</div>
+                    <div style="font-size:11px;color:#7eb8f0;margin-top:4px;font-weight:600">משימות פעילות</div>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- GREETING -->
+        <tr>
+          <td style="background:#0b1526;padding:20px 28px 16px;border-bottom:1px solid #1e293b">
+            <p style="margin:0;font-size:15px;color:#a0b8d8;line-height:1.6">
+              שלום <strong style="color:#f0f6ff">${escHtml(recipientName)}</strong>,<br>
+              להלן רשימת המשימות הפעילות שלך נכון להיום. אנא עדכן את הסטטוס בהתאם.
+            </p>
+          </td>
+        </tr>
+
+        <!-- TASKS TABLE -->
+        <tr>
+          <td style="padding:0">
+            <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">
+              <!-- Column headers -->
+              <tr style="background:#060e1c">
+                <th style="padding:10px 16px;font-size:11px;font-weight:700;color:#4da6ff;text-align:right;letter-spacing:0.5px;border-bottom:1px solid #1e3a5f">#</th>
+                <th style="padding:10px 8px;font-size:11px;font-weight:700;color:#4da6ff;text-align:right;letter-spacing:0.5px;border-bottom:1px solid #1e3a5f">תיאור משימה</th>
+                <th style="padding:10px 16px 10px 8px;font-size:11px;font-weight:700;color:#4da6ff;text-align:left;letter-spacing:0.5px;border-bottom:1px solid #1e3a5f">עדיפות / סטטוס</th>
+              </tr>
+              ${taskRows}
+            </table>
+          </td>
+        </tr>
+
+        <!-- FOOTER -->
+        <tr>
+          <td style="background:#060e1c;padding:20px 28px;border-top:1px solid #1e3a5f;text-align:center">
+            <p style="margin:0;font-size:12px;color:#3d5878;line-height:1.7">
+              מייל זה נשלח ממערכת <strong style="color:#4da6ff">TaskFlow Pro</strong><br>
+              לשאלות ועדכונים פנה למנהל הפרויקט.
+            </p>
+          </td>
+        </tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+function openEmailModal() {
+  // Ensure any unsaved keystrokes in the DOM are reflected in tasks[] first
+  syncDomToData();
+  persist();
+
+  const active = tasks.filter(t => t.status !== 'done');
+  const grouped = {};
+  active.forEach(t => {
+    const key = t.assignee?.trim() || '(ללא אחראי)';
+    (grouped[key] = grouped[key] || []).push(t);
+  });
+
+  const container = document.getElementById('email-preview-content');
+  container.innerHTML = '';
+
+  if (Object.keys(grouped).length === 0) {
+    container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:24px">אין משימות פעילות לשליחה.</p>';
+  } else {
+    Object.entries(grouped).forEach(([name, taskList]) => {
+      const emp = employees.find(e => e.name.trim().toLowerCase() === name.toLowerCase());
+      const emailAddr = emp?.email || '';
+
+      // Richly formatted plain-text body for mailto:
+      const today = new Date().toLocaleDateString('he-IL', { year:'numeric', month:'long', day:'numeric' });
+      const divider  = '─'.repeat(52);
+      const dividerL = '━'.repeat(52);
+
+      const PRIO_EMOJI = { critical:'🔴', urgent:'🟠', medium:'🟡', low:'🟢' };
+      const STAT_EMOJI = { 'not-started':'⬜', 'in-progress':'🔵', review:'🟣', stuck:'🔴', done:'✅' };
+
+      let plainBody = '';
+      plainBody += `⚡ TaskFlow Pro — דו"ח משימות אישי\n`;
+      plainBody += `${dividerL}\n`;
+      plainBody += `שלום ${name},\n`;
+      plainBody += `להלן המשימות הפעילות שלך נכון לתאריך ${today}.\n`;
+      plainBody += `אנא עדכן את הסטטוס בהתאם.\n`;
+      plainBody += `${divider}\n\n`;
+
+      taskList.forEach((t, i) => {
+        const prioEmoji = PRIO_EMOJI[t.priority] || '⚪';
+        const statEmoji = STAT_EMOJI[t.status]   || '⬜';
+        const prio = PRIO_COLORS[t.priority]?.label || '';
+        const stat = STAT_COLORS[t.status]?.label   || '';
+        const overdueTag = isOverdue(t) ? ' ⚠️ באיחור!' : '';
+
+        plainBody += `${i+1}. ${t.desc || '(ללא תיאור)'}\n`;
+        plainBody += `   ${prioEmoji} עדיפות: ${prio}   ${statEmoji} סטטוס: ${stat}\n`;
+        if (t.deadline)     plainBody += `   📅 דדליין: ${formatDate(t.deadline)}${overdueTag}\n`;
+        if (t.intermediate) plainBody += `   💬 עדכון: ${t.intermediate}\n`;
+        plainBody += `   ${divider}\n`;
+      });
+
+      plainBody += `\nסה"כ משימות פעילות: ${taskList.length}\n\n`;
+      plainBody += `בברכה,\n`;
+      plainBody += `מערכת TaskFlow Pro ⚡\n`;
+
+      const subject = encodeURIComponent(`דו"ח משימות — ${name}`);
+      const mailto  = `mailto:${emailAddr}?subject=${subject}&body=${encodeURIComponent(plainBody)}`;
+
+      // Rich HTML preview inside modal
+      const emailHtml = buildEmailHtml(name, taskList);
+
+      const block = document.createElement('div');
+      block.style.cssText = 'margin-bottom:20px';
+      block.innerHTML = `
+        <!-- Recipient info row -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;padding:12px 16px;background:rgba(77,166,255,0.06);border:1px solid rgba(77,166,255,0.18);border-radius:10px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:22px">👤</span>
+            <div>
+              <div style="font-size:15px;font-weight:800;color:#f0f6ff">${escHtml(name)}</div>
+              ${emailAddr
+                ? `<div style="font-size:12px;color:#7eb8f0;font-weight:500" dir="ltr">${escHtml(emailAddr)}</div>`
+                : '<div style="font-size:11px;color:#fca5a5;font-weight:600">⚠️ אין אימייל — הוסף בניהול עובדים</div>'}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:12px;color:var(--text-secondary);background:rgba(77,166,255,0.08);padding:4px 12px;border-radius:20px;border:1px solid rgba(77,166,255,0.2)">${taskList.length} משימות</span>
+            ${emailAddr
+              ? `<a href="${mailto}" class="btn btn-primary" style="text-decoration:none;display:inline-flex;font-size:13px;padding:8px 16px">📨 שלח מייל</a>`
+              : ''}
+          </div>
+        </div>
+
+        <!-- Email preview iframe -->
+        <div style="border:1px solid rgba(77,166,255,0.15);border-radius:10px;overflow:hidden">
+          <div style="background:#060d1a;padding:6px 14px;font-size:11px;color:#3d5878;font-weight:600;border-bottom:1px solid rgba(77,166,255,0.1);display:flex;align-items:center;gap:6px">
+            <span style="width:8px;height:8px;background:#ef4444;border-radius:50%;display:inline-block"></span>
+            <span style="width:8px;height:8px;background:#eab308;border-radius:50%;display:inline-block"></span>
+            <span style="width:8px;height:8px;background:#22c55e;border-radius:50%;display:inline-block"></span>
+            <span style="margin-right:8px">תצוגה מקדימה של המייל</span>
+          </div>
+          <iframe srcdoc="${escAttr(emailHtml)}" style="width:100%;border:none;min-height:420px;background:#060d1a" sandbox="allow-same-origin" scrolling="no" onload="autoResizeIframe(this)"></iframe>
+        </div>
+      `;
+      container.appendChild(block);
+    });
+  }
+
+  document.getElementById('email-modal').classList.add('open');
+}
+
+function autoResizeIframe(iframe) {
+  try {
+    iframe.style.height = iframe.contentDocument.documentElement.scrollHeight + 'px';
+  } catch(e) {}
+}
+
+/* escapes a string for use inside an HTML attribute value (double-quote delimited) */
+function escAttr(s) {
+  return String(s)
+    .replace(/&/g,  '&amp;')
+    .replace(/"/g,  '&quot;')
+    .replace(/'/g,  '&#39;')
+    .replace(/</g,  '&lt;')
+    .replace(/>/g,  '&gt;');
+}
+function closeEmailModal() {
+  document.getElementById('email-modal').classList.remove('open');
+}
+
+/* ──────────── DROPDOWN ──────────── */
+function toggleDropdown(trigger) {
+  const cs   = trigger.closest('.custom-select');
+  const opts = cs.querySelector('.cs-options');
+  const isOpen = trigger.classList.contains('open');
+  closeAllDropdowns();
+  if (isOpen) return;
+
+  const rect     = trigger.getBoundingClientRect();
+  const optCount = opts.querySelectorAll('.cs-option').length;
+  const optH     = optCount * 38;
+  const below    = window.innerHeight - rect.bottom;
+  const above    = rect.top;
+
+  opts.style.width = rect.width + 'px';
+  if (below < optH + 8 && above > below) {
+    opts.style.top = ''; opts.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+  } else {
+    opts.style.bottom = ''; opts.style.top = (rect.bottom + 4) + 'px';
+  }
+  opts.style.right = (window.innerWidth - rect.right) + 'px';
+  opts.style.left  = 'auto';
+  trigger.classList.add('open');
+  opts.classList.add('open');
+}
+
+function pickOption(optionEl, value, label) {
+  const cs      = optionEl.closest('.custom-select');
+  const trigger = cs.querySelector('.cs-trigger');
+  const field   = cs.dataset.field;
+  const id      = cs.dataset.id;
+  const prefix  = field === 'priority' ? 'prio-' : 'stat-';
+
+  trigger.querySelector('span:first-child').textContent = label;
+  [...trigger.classList].filter(c => c.startsWith(prefix)).forEach(c => trigger.classList.remove(c));
+  trigger.classList.add(prefix + value);
+  cs.dataset.value = value;
+
+  closeAllDropdowns();
+  updateTask(id, field, value);
+}
+
+function closeAllDropdowns() {
+  document.querySelectorAll('.cs-trigger.open').forEach(t => t.classList.remove('open'));
+  document.querySelectorAll('.cs-options.open').forEach(o => {
+    o.classList.remove('open');
+    o.style.top = ''; o.style.bottom = '';
+  });
+}
+
+/* ──────────── EVENT DELEGATION — delete buttons ──────────── */
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-delete-id]');
+  if (btn) {
+    deleteTask(btn.dataset.deleteId);
+    return;
+  }
+  if (!e.target.closest('.custom-select')) closeAllDropdowns();
+});
+
+/* ──────────── UTILS ──────────── */
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/* ──────────── TOAST ──────────── */
+let toastTimer = null;
+function showToast(msg, type = 'normal', duration = 2800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type === 'error' ? ' toast-error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), duration);
+}
+
+/* ──────────── MODALS: CLOSE ON OVERLAY CLICK ──────────── */
+['employee-modal','email-modal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+/* ──────────── KEYBOARD SHORTCUTS ──────────── */
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveData(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n') { e.preventDefault(); addTask(); }
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    closeAllDropdowns();
+  }
+});
+</script>
+</body>
+</html>
